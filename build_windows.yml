@@ -1,0 +1,33 @@
+name: Build HR Warehouse Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build Portable EXE
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name "HR_Warehouse" --icon "HR_Warehouse.ico" "HR_Warehouse.py"
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build Setup Installer EXE
+        run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "HR_Warehouse_Setup.iss"'
+        shell: cmd
+      - name: Upload Setup Installer (HR_Warehouse_Setup.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: HR_Warehouse_Setup_Installer
+          path: Installer/HR_Warehouse_Setup.exe
+      - name: Upload Portable EXE (HR_Warehouse.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: HR_Warehouse_Portable_EXE
+          path: dist/HR_Warehouse.exe
